@@ -1,18 +1,18 @@
 # Xelias的快捷按键
 
-Blender 插件 v1.8.5。在 3D 视图 N 面板的 **工具 → Xelias** 里，可以为产品生成 360° 图片序列，也可以使用网格处理、文件清理、相机标记和灯光链接工具。
+Blender 插件 v1.10.0。在 3D 视图 N 面板的 **工具 → Xelias** 里，可以使用法线缝合线、按面摆平、物体对齐（`Alt+D`）、产品 360° 展示、网格与资源整理、相机标记和灯光链接工具。
 
-- 文件：`select_by_normal_and_mark_seam.py`
+- 文件：`Xelias-shortcut-key.py`
 - 兼容性：插件声明最低版本为 Blender 3.0。本次安装和功能验证使用 Windows 上的 Blender 5.2.2。灯光链接依赖 Blender 提供相应功能。
 - 位置：View3D > 侧边栏（N）> **工具** > **Xelias**
 
 ## 安装
 
-从 [v1.8.5 发布页](https://github.com/ghostltx/blender_select_by_normal_and_mark_seam/releases/tag/v1.8.5) 下载 `Xelias-Shortcuts-v1.8.5-Blender.zip`，或从 [最新版本页](https://github.com/ghostltx/blender_select_by_normal_and_mark_seam/releases/latest) 下载发行包。
+从 [v1.10.0 发布页](https://github.com/ghostltx/blender_select_by_normal_and_mark_seam/releases/tag/v1.10.0) 下载 `Xelias-Shortcuts-v1.10.0-Blender.zip`，或从 [最新版本页](https://github.com/ghostltx/blender_select_by_normal_and_mark_seam/releases/latest) 下载发行包。
 
 1. 打开 Blender，进入 **编辑（Edit）> 偏好设置（Preferences）**。
 2. 打开 **插件（Add-ons）**。
-3. 点击 **安装（Install...）**，选择下载的插件 ZIP。新版 Blender 可使用插件页菜单的 **从磁盘安装（Install from Disk）**。也可以解压后安装其中的 `select_by_normal_and_mark_seam.py`。
+3. 点击 **安装（Install...）**，选择下载的插件 ZIP。新版 Blender 可使用插件页菜单的 **从磁盘安装（Install from Disk）**。也可以解压后安装其中的 `Xelias-shortcut-key.py`。
 4. 勾选启用 **Xelias的快捷按键**。
 5. 在 3D 视图按 `N` 打开侧边栏，切到 **工具**，即可看到 **Xelias** 面板。
 
@@ -21,6 +21,20 @@ Blender 插件 v1.8.5。在 3D 视图 N 面板的 **工具 → Xelias** 里，�
 完整源码可通过 Release 页的 **Source code** 下载，变更记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 使用
+
+### 按面调平
+
+**按所选面水平**
+
+1. 在编辑模式里为每个物体选中一个基准面，退出编辑模式回到物体模式。
+2. 在 **工具 → Xelias → 按面调平** 点击 **按面水平 (+Z)**、**贴地 (-Z)** 或 **按面对齐最近轴 (调平)**，支持同时处理多个物体。
+
+### 物体对齐（Alt+D 饼菜单）
+
+在物体模式按 `Alt+D` 呼出对齐饼菜单，或在 **工具 → Xelias → 物体对齐** 面板中操作：
+
+- 支持按当前观察视角九宫格对齐（支持切换活动项或选中集合为基准）。
+- 支持水平/垂直等距分布、中心对齐、落地（Z=0）、射线坠落到下方表面，以及对齐到世界原点/活动项/3D 游标。
 
 ### 产品 360° 展示
 
@@ -95,6 +109,16 @@ Blender 插件 v1.8.5。在 3D 视图 N 面板的 **工具 → Xelias** 里，�
 **添加** 将选中的接收物体加入活动灯光的接收列表。**移除** 删除选中物体在接收列表里的直接条目。通过子集合链接的物体可以在 Blender 原生灯光链接列表里调整。
 
 ## 更新日志
+
+### v1.10.0
+
+- 主插件文件重命名为 `Xelias-shortcut-key.py`。
+- 新增 **按面调平**（`按面水平 (+Z)` / `贴地 (-Z)` / `按面对齐最近轴`），支持多物体各自按退出编辑模式前选中的面调平。
+- 新增 **物体对齐**（`Alt+D` 饼菜单与侧边栏面板），支持按观察视角九宫格对齐、分布、中心对齐、落地与射线坠落，以及对齐到原点/活动项/游标。
+
+回归测试可运行 `blender --background --factory-startup --python-exit-code 1 --python test_regression.py`。
+
+从标签打包可运行 `python build_release.py --ref v1.10.0`，输出到 `dist` 目录。安装测试可运行 `blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python test_install.py -- dist/Xelias-Shortcuts-v1.10.0-Blender.zip`。测试使用临时用户脚本目录。
 
 ### v1.8.5
 

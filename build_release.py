@@ -16,7 +16,7 @@ out = root / 'dist'
 out.mkdir(exist_ok=True)
 archive = out / f'Xelias-Shortcuts-{args.ref}-Blender.zip'
 with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
-    for name in ('select_by_normal_and_mark_seam.py', 'README.md', 'CHANGELOG.md'):
+    for name in ('Xelias-shortcut-key.py', 'README.md', 'CHANGELOG.md'):
         data = subprocess.check_output(['git', 'show', f'{args.ref}:{name}'], cwd=root)
         info = zipfile.ZipInfo(name, (2026, 12, 19, 0, 0, 0))
         info.compress_type = zipfile.ZIP_DEFLATED

@@ -1,4 +1,5 @@
 """Run with Blender --background --factory-startup --python test_regression.py."""
+import importlib
 import sys
 import tempfile
 import unittest
@@ -9,7 +10,7 @@ import bpy
 import bmesh
 
 sys.path.insert(0, str(Path(__file__).parent))
-import select_by_normal_and_mark_seam as addon
+addon = importlib.import_module('Xelias-shortcut-key')
 
 
 class Regression(unittest.TestCase):

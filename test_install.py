@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory(prefix='xelias-install-') as tmp:
     bpy.utils.refresh_script_paths()
     result = bpy.ops.preferences.addon_install(filepath=str(archive), overwrite=True)
     assert result == {'FINISHED'}, result
-    module = addon_utils.enable('select_by_normal_and_mark_seam', default_set=False)
+    module = addon_utils.enable('Xelias-shortcut-key', default_set=False)
     assert module is not None
     assert Path(module.__file__).resolve().is_relative_to(Path(tmp).resolve()), module.__file__
     version = '.'.join(str(number) for number in module.bl_info['version'])
@@ -75,5 +75,5 @@ with tempfile.TemporaryDirectory(prefix='xelias-install-') as tmp:
             uv = world_to_camera_view(scene, camera, pivot)
             assert abs(uv.x - 0.5) < 1e-5 and abs(uv.y - 0.5) < 1e-5
 
-    addon_utils.disable('select_by_normal_and_mark_seam', default_set=False)
+    addon_utils.disable('Xelias-shortcut-key', default_set=False)
     print(f'INSTALL_OK version={version} seam_edges=4 orbit_cameras=2 checked_frames=48')
