@@ -8,7 +8,7 @@ Blender 插件 v1.11.0。在 3D 视图 N 面板的 **工具 → Xelias** 里，�
 
 ## 安装
 
-从 [v1.10.0 发布页](https://github.com/ghostltx/Xelias-shortcut-key/releases/tag/v1.10.0) 下载 `Xelias-Shortcuts-v1.10.0-Blender.zip`，或从 [最新版本页](https://github.com/ghostltx/Xelias-shortcut-key/releases/latest) 下载发行包。
+从 [v1.11.0 发布页](https://github.com/ghostltx/Xelias-shortcut-key/releases/tag/v1.11.0) 下载 `Xelias-Shortcuts-v1.11.0-Blender.zip`，或从 [最新版本页](https://github.com/ghostltx/Xelias-shortcut-key/releases/latest) 下载发行包。
 
 1. 打开 Blender，进入 **编辑（Edit）> 偏好设置（Preferences）**。
 2. 打开 **插件（Add-ons）**。
@@ -118,6 +118,14 @@ Blender 插件 v1.11.0。在 3D 视图 N 面板的 **工具 → Xelias** 里，�
 **添加** 将选中的接收物体加入活动灯光的接收列表。**移除** 删除选中物体在接收列表里的直接条目。通过子集合链接的物体可以在 Blender 原生灯光链接列表里调整。
 
 ## 更新日志
+
+### v1.11.0
+
+- 新增 **打印尺寸 / DPI 计算**：支持 A3/A4/A5/B4/B5/Letter 预设与自定义宽高、竖向/横向切换、mm/cm/in 单位及 DPI 设置，实时计算目标像素并一键应用到渲染分辨率（自动将分辨率百分比设为 100%、像素纵横比设为 1:1）。
+
+回归测试可运行 `blender --background --factory-startup --python-exit-code 1 --python test_regression.py`。
+
+从标签打包可运行 `python build_release.py --ref v1.11.0`，输出到 `dist` 目录。安装测试可运行 `blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python test_install.py -- dist/Xelias-Shortcuts-v1.11.0-Blender.zip`。测试使用临时用户脚本目录。
 
 ### v1.10.0
 
