@@ -1,10 +1,10 @@
 bl_info = {
     "name": "Xelias的快捷按键",
     "author": "CodeBuddy",
-    "version": (1, 10, 0),
+    "version": (1, 11, 0),
     "blender": (3, 0, 0),
     "location": "View3D > 侧边栏 > 工具",
-    "description": "法线缝合线、网格与资源整理、按面摆平/水平、物体对齐(Alt+D)、相机标记、360°相机和灯光链接",
+    "description": "法线缝合线、网格与资源整理、按面摆平/水平、物体对齐(Alt+D)、相机标记、360°相机、灯光链接和打印DPI计算",
     "warning": "",
     "doc_url": "https://github.com/ghostltx/Xelias-shortcut-key",
     "category": "Mesh",
@@ -2136,6 +2136,93 @@ def _unregister_align_keymaps():
     _align_keymaps.clear()
 
 
+_PRINT_PRESETS_MM = {
+    'A3': (297.0, 420.0),
+    'A4': (210.0, 297.0),
+    'A5': (148.0, 210.0),
+    'B4': (250.0, 353.0),
+    'B5': (176.0, 250.0),
+    'LETTER': (215.9, 279.4),
+}
+_PRINT_MM_PER_UNIT = {
+    'MM': 1.0,
+    'CM': 10.0,
+    'INCH': 25.4,
+}
+_print_updating = False
+
+
+def _calc_print_pixels(scene):
+    unit = getattr(scene, "xelias_print_unit", 'MM')
+    factor = _PRINT_MM_PER_UNIT.get(unit, 1.0)
+    dpi = max(1, int(getattr(scene, "xelias_print_dpi", 300)))
+    w_in = max(0.001, float(getattr(scene, "xelias_print_width", 210.0))) * factor / 25.4
+    h_in = max(0.001, float(getattr(scene, "xelias_print_height", 297.0))) * factor / 25.4
+    return max(1, round(w_in * dpi)), max(1, round(h_in * dpi))
+
+
+def _update_print_from_preset(self, context):
+    global _print_updating
+    if _print_updating:
+        return
+    preset = getattr(self, "xelias_print_preset", 'A4')
+    if preset not in _PRINT_PRESETS_MM:
+        return
+    w_mm, h_mm = _PRINT_PRESETS_MM[preset]
+    if getattr(self, "xelias_print_orientation", 'PORTRAIT') == 'LANDSCAPE':
+        w_mm, h_mm = h_mm, w_mm
+    factor = _PRINT_MM_PER_UNIT.get(getattr(self, "xelias_print_unit", 'MM'), 1.0)
+    _print_updating = True
+    try:
+        self.xelias_print_width = round(w_mm / factor, 4)
+        self.xelias_print_height = round(h_mm / factor, 4)
+    finally:
+        _print_updating = False
+
+
+def _update_print_custom_check(self, context):
+    global _print_updating
+    if _print_updating:
+        return
+    preset = getattr(self, "xelias_print_preset", 'A4')
+    if preset not in _PRINT_PRESETS_MM:
+        return
+    w_mm, h_mm = _PRINT_PRESETS_MM[preset]
+    if getattr(self, "xelias_print_orientation", 'PORTRAIT') == 'LANDSCAPE':
+        w_mm, h_mm = h_mm, w_mm
+    factor = _PRINT_MM_PER_UNIT.get(getattr(self, "xelias_print_unit", 'MM'), 1.0)
+    expected_w = round(w_mm / factor, 4)
+    expected_h = round(h_mm / factor, 4)
+    if abs(self.xelias_print_width - expected_w) > 1e-3 or abs(self.xelias_print_height - expected_h) > 1e-3:
+        _print_updating = True
+        try:
+            self.xelias_print_preset = 'CUSTOM'
+        finally:
+            _print_updating = False
+
+
+class SCENE_OT_xelias_apply_print_resolution(bpy.types.Operator):
+    """按打印物理尺寸和 DPI 自动计算像素并应用到渲染输出分辨率"""
+    bl_idname = "scene.xelias_apply_print_resolution"
+    bl_label = "应用到渲染分辨率"
+    bl_description = "按打印尺寸和 DPI 计算像素，并设置渲染分辨率（同时将分辨率百分比设为 100%）"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    def execute(self, context):
+        scene = context.scene
+        px_w, px_h = _calc_print_pixels(scene)
+        scene.render.resolution_x = px_w
+        scene.render.resolution_y = px_h
+        scene.render.resolution_percentage = 100
+        scene.render.pixel_aspect_x = 1.0
+        scene.render.pixel_aspect_y = 1.0
+        self.report(
+            {'INFO'},
+            f"已设置渲染分辨率: {px_w} × {px_h} px (100%, {scene.xelias_print_dpi} DPI)",
+        )
+        return {'FINISHED'}
+
+
 class VIEW3D_PT_select_by_normal_panel(bpy.types.Panel):
     """创建一个面板放置按钮"""
     bl_label = "Xelias"
@@ -2283,6 +2370,21 @@ class VIEW3D_PT_select_by_normal_panel(bpy.types.Panel):
             row.operator("object.xelias_edit_light_linking", text="添加", icon='ADD').action = 'ADD'
             row.operator("object.xelias_edit_light_linking", text="移除", icon='REMOVE').action = 'REMOVE'
 
+        layout.separator()
+        box = layout.box()
+        box.label(text="打印尺寸 / DPI 计算", icon='OUTPUT')
+        row = box.row(align=True)
+        row.prop(context.scene, "xelias_print_preset", text="")
+        row.prop(context.scene, "xelias_print_orientation", expand=True)
+        row = box.row(align=True)
+        row.prop(context.scene, "xelias_print_width", text="宽")
+        row.prop(context.scene, "xelias_print_height", text="高")
+        row.prop(context.scene, "xelias_print_unit", text="")
+        box.prop(context.scene, "xelias_print_dpi", text="DPI")
+        px_w, px_h = _calc_print_pixels(context.scene)
+        box.label(text=f"目标像素: {px_w} × {px_h} px", icon='IMAGE_DATA')
+        box.operator("scene.xelias_apply_print_resolution", icon='CHECKMARK')
+
 # 存储属性
 def register_properties():
     bpy.types.Scene.normal_angle_threshold = bpy.props.FloatProperty(
@@ -2298,12 +2400,81 @@ def register_properties():
         items=_ENUM_ALIGN_TARGET,
         default='ACTIVE',
     )
+    bpy.types.Scene.xelias_print_preset = bpy.props.EnumProperty(
+        name="纸张预设",
+        description="选择常用打印尺寸预设或自定义尺寸",
+        items=(
+            ('A4', "A4 (210×297mm)", "A4 标准尺寸"),
+            ('A3', "A3 (297×420mm)", "A3 标准尺寸"),
+            ('A5', "A5 (148×210mm)", "A5 标准尺寸"),
+            ('B4', "B4 (250×353mm)", "B4 标准尺寸"),
+            ('B5', "B5 (176×250mm)", "B5 标准尺寸"),
+            ('LETTER', "Letter (8.5×11in)", "美标 Letter 尺寸"),
+            ('CUSTOM', "自定义", "自定义打印宽高"),
+        ),
+        default='A4',
+        update=_update_print_from_preset,
+    )
+    bpy.types.Scene.xelias_print_orientation = bpy.props.EnumProperty(
+        name="方向",
+        description="打印纸张方向",
+        items=(
+            ('PORTRAIT', "竖向", "竖向排版"),
+            ('LANDSCAPE', "横向", "横向排版"),
+        ),
+        default='PORTRAIT',
+        update=_update_print_from_preset,
+    )
+    bpy.types.Scene.xelias_print_unit = bpy.props.EnumProperty(
+        name="单位",
+        description="打印尺寸单位",
+        items=(
+            ('MM', "mm", "毫米"),
+            ('CM', "cm", "厘米"),
+            ('INCH', "in", "英寸"),
+        ),
+        default='MM',
+        update=_update_print_from_preset,
+    )
+    bpy.types.Scene.xelias_print_width = bpy.props.FloatProperty(
+        name="打印宽度",
+        description="打印物理宽度",
+        default=210.0,
+        min=0.01,
+        max=100000.0,
+        precision=2,
+        update=_update_print_custom_check,
+    )
+    bpy.types.Scene.xelias_print_height = bpy.props.FloatProperty(
+        name="打印高度",
+        description="打印物理高度",
+        default=297.0,
+        min=0.01,
+        max=100000.0,
+        precision=2,
+        update=_update_print_custom_check,
+    )
+    bpy.types.Scene.xelias_print_dpi = bpy.props.IntProperty(
+        name="DPI",
+        description="打印分辨率（每英寸像素数）",
+        default=300,
+        min=1,
+        max=2400,
+    )
 
 def unregister_properties():
-    if hasattr(bpy.types.Scene, "xelias_align_target"):
-        del bpy.types.Scene.xelias_align_target
-    if hasattr(bpy.types.Scene, "normal_angle_threshold"):
-        del bpy.types.Scene.normal_angle_threshold
+    for prop in (
+        "xelias_print_dpi",
+        "xelias_print_height",
+        "xelias_print_width",
+        "xelias_print_unit",
+        "xelias_print_orientation",
+        "xelias_print_preset",
+        "xelias_align_target",
+        "normal_angle_threshold",
+    ):
+        if hasattr(bpy.types.Scene, prop):
+            delattr(bpy.types.Scene, prop)
 
 # 注册和注销
 classes = (
@@ -2315,6 +2486,7 @@ classes = (
     SCENE_OT_create_camera_timeline_markers,
     SCENE_OT_xelias_create_orbit_camera,
     SCENE_OT_xelias_use_orbit_camera,
+    SCENE_OT_xelias_apply_print_resolution,
     MESH_OT_select_by_normal_and_mark_seam,
     OBJECT_OT_edit_light_linking,
     OBJECT_OT_xelias_fast_align,

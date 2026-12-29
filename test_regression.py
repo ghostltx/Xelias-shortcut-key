@@ -146,6 +146,29 @@ class Regression(unittest.TestCase):
         self.assertIn(receiver.name, original.objects)
         self.assertNotIn(receiver.name, light.light_linking.receiver_collection.objects)
 
+    def test_print_resolution_calculator(self):
+        scene = bpy.context.scene
+        scene.render.resolution_percentage = 50
+        scene.xelias_print_preset = 'A4'
+        scene.xelias_print_orientation = 'PORTRAIT'
+        scene.xelias_print_unit = 'MM'
+        scene.xelias_print_dpi = 300
+        self.assertEqual(bpy.ops.scene.xelias_apply_print_resolution(), {'FINISHED'})
+        self.assertEqual((scene.render.resolution_x, scene.render.resolution_y), (2480, 3508))
+        self.assertEqual(scene.render.resolution_percentage, 100)
+
+        scene.xelias_print_orientation = 'LANDSCAPE'
+        self.assertEqual(bpy.ops.scene.xelias_apply_print_resolution(), {'FINISHED'})
+        self.assertEqual((scene.render.resolution_x, scene.render.resolution_y), (3508, 2480))
+
+        scene.xelias_print_unit = 'INCH'
+        scene.xelias_print_width = 10.0
+        scene.xelias_print_height = 8.0
+        scene.xelias_print_dpi = 150
+        self.assertEqual(scene.xelias_print_preset, 'CUSTOM')
+        self.assertEqual(bpy.ops.scene.xelias_apply_print_resolution(), {'FINISHED'})
+        self.assertEqual((scene.render.resolution_x, scene.render.resolution_y), (1500, 1200))
+
 
 addon.register()
 assert not hasattr(addon, 'LIGHT_OT_place_reflection_light')
