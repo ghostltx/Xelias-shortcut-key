@@ -6,7 +6,7 @@ bl_info = {
     "location": "View3D > 侧边栏 > 工具",
     "description": "法线缝合线、网格与资源整理、按面摆平/水平、物体对齐(Alt+D)、相机标记、360°相机和灯光链接",
     "warning": "",
-    "doc_url": "https://github.com/ghostltx/blender_select_by_normal_and_mark_seam",
+    "doc_url": "https://github.com/ghostltx/Xelias-shortcut-key",
     "category": "Mesh",
 }
 

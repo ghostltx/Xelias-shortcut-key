@@ -8,7 +8,7 @@ Blender 插件 v1.10.0。在 3D 视图 N 面板的 **工具 → Xelias** 里，�
 
 ## 安装
 
-从 [v1.10.0 发布页](https://github.com/ghostltx/blender_select_by_normal_and_mark_seam/releases/tag/v1.10.0) 下载 `Xelias-Shortcuts-v1.10.0-Blender.zip`，或从 [最新版本页](https://github.com/ghostltx/blender_select_by_normal_and_mark_seam/releases/latest) 下载发行包。
+从 [v1.10.0 发布页](https://github.com/ghostltx/Xelias-shortcut-key/releases/tag/v1.10.0) 下载 `Xelias-Shortcuts-v1.10.0-Blender.zip`，或从 [最新版本页](https://github.com/ghostltx/Xelias-shortcut-key/releases/latest) 下载发行包。
 
 1. 打开 Blender，进入 **编辑（Edit）> 偏好设置（Preferences）**。
 2. 打开 **插件（Add-ons）**。
